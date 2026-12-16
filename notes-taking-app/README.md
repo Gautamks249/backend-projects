@@ -10,6 +10,8 @@ A small Express and MongoDB API for creating, listing, updating, and deleting no
 
 ## Run the server
 
+Run these commands from the `notes-taking-app` directory.
+
 1. Install dependencies from the project directory:
 
    ```sh
