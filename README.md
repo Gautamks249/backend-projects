@@ -39,7 +39,7 @@ For requests with a body, select **Body → raw → JSON** and set the `Content-
 ### Create a note
 
 - Method: `POST`
-- URL: `http://localhost:3000/post`
+- URL: `http://localhost:3000/notes`
 - Body:
 
   ```json
@@ -49,12 +49,14 @@ For requests with a body, select **Body → raw → JSON** and set the `Content-
   }
   ```
 
+The response returns the created note in the `note` field.
+
 ### List notes
 
 - Method: `GET`
-- URL: `http://localhost:3000/feed`
+- URL: `http://localhost:3000/notes`
 
-The response contains the notes in the `post` array. Copy a note's `_id` from this response to update or delete it.
+The response contains your notes in the `notes` array. Copy a note's `_id` from this response to update or delete it.
 
 ### Update a note
 

@@ -8,25 +8,26 @@ const app = express()
 
 app.use(express.json())
 
-app.post('/post', async(req, res) => {
+app.post('/notes', async(req, res) => {
     const data = req.body
 
-    await postModel.create({
+    const note = await postModel.create({
         title : data.title,
         description : data.description
     })
 
-    res.status(200).json({
-        message : "post created successfully"
+    res.status(201).json({
+        message : "Note created successfully",
+        note : note
     })
 })
 
-app.get('/feed', async(req, res)=>{
-    const post = await postModel.find()
+app.get('/notes', async(req, res)=>{
+    const notes = await postModel.find()
 
     res.status(200).json({
-        message : "posts fetched successfully",
-        post : post
+        message : "Your notes fetched successfully",
+        notes : notes
     })
 })
 
