@@ -33,4 +33,13 @@ app.post("/upload-image", upload.single("image") ,async (req, res)=>{
 })
 
 
+app.get("/my-images", async (req, res) => {
+    const post = await postModel.find()
+    return res.status(200).json({
+        message : "Images fetched successfully",
+        post
+    })
+})
+
+
 module.exports = app
