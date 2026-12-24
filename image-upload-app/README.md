@@ -2,6 +2,16 @@
 
 A simple practice app with a React frontend and an Express API. Upload an image with an optional caption, store its URL in MongoDB, and view saved images in the gallery.
 
+## Preview
+
+### Upload image
+
+![Image upload page preview](./screenshots/upload-image.png)
+
+### My images
+
+![Image gallery preview](./screenshots/my-images.png)
+
 ## Requirements
 
 - Node.js and npm
