@@ -1,30 +1,33 @@
-# Notes API
+# Notes-taking App
 
-A small Express and MongoDB API for creating, listing, updating, and deleting notes. Each note has two fields: `title` and `description`.
+A small Express API that saves notes in MongoDB. A note has a `title` and a
+`description`. The API can create, list, update, and delete notes.
 
 ## Requirements
 
 - Node.js and npm
-- A MongoDB connection string
-- Postman
+- MongoDB
+- An API client such as curl or Postman
 
-## Run the server
+## Run the API
 
-Run these commands from the `notes-taking-app` directory.
+Run these commands from the `notes-taking-app` folder:
 
-1. Install dependencies from the project directory:
+1. Install the dependencies:
 
    ```sh
    npm install
    ```
 
-2. Create a `.env` file in the project root and set `MONGO_URI` to your MongoDB connection string. Do not include a database name in the value; the application connects to the `p1` database.
+2. Create a `.env` file with your MongoDB connection string:
 
    ```env
    MONGO_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net
    ```
 
-   Replace the placeholders locally with your own MongoDB connection details. Never put real credentials in source files, this README, or a commit. The `.env` file is excluded by `.gitignore`.
+   The app adds `/p1` to this connection string and uses the `p1` database.
+   Keep your real connection string in `.env`; do not put it in a source file
+   or commit it.
 
 3. Start the server:
 
@@ -32,56 +35,63 @@ Run these commands from the `notes-taking-app` directory.
    node server.js
    ```
 
-   The API listens on `http://localhost:3000`.
+The API listens at `http://localhost:3000`.
 
-## Send requests with Postman
+## API
 
-For requests with a body, select **Body → raw → JSON** and set the `Content-Type` header to `application/json`.
+Send JSON bodies with the `Content-Type: application/json` header. Replace
+`<note_id>` with a note's `_id` from the list response.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/notes` | Create a note |
+| GET | `/notes` | Get all notes |
+| PATCH | `/update/<note_id>` | Update a note |
+| DELETE | `/delete/<note_id>` | Delete a note |
 
 ### Create a note
 
-- Method: `POST`
-- URL: `http://localhost:3000/notes`
-- Body:
+Both `title` and `description` can be sent in the body:
 
-  ```json
-  {
-    "title": "Shopping list",
-    "description": "Milk, bread, and apples"
-  }
-  ```
+```sh
+curl -X POST http://localhost:3000/notes \
+  -H "Content-Type: application/json" \
+  -d "{\"title\":\"Shopping list\",\"description\":\"Milk, bread, and apples\"}"
+```
 
-The response returns the created note in the `note` field.
+The response includes the saved note in `note`.
 
 ### List notes
 
-- Method: `GET`
-- URL: `http://localhost:3000/notes`
+```sh
+curl http://localhost:3000/notes
+```
 
-The response contains your notes in the `notes` array. Copy a note's `_id` from this response to update or delete it.
+The response contains the notes in the `notes` array. Copy a note's `_id` to
+use it in the update or delete request.
 
 ### Update a note
 
-- Method: `PATCH`
-- URL: `http://localhost:3000/update/<note_id>`
-- Body: include either or both fields to change.
+Send either or both fields. Fields you leave out are not changed:
 
-  ```json
-  {
-    "title": "Groceries",
-    "description": "Milk and bread"
-  }
-  ```
+```sh
+curl -X PATCH http://localhost:3000/update/<note_id> \
+  -H "Content-Type: application/json" \
+  -d "{\"title\":\"Groceries\"}"
+```
+
+The API responds with a success message.
 
 ### Delete a note
 
-- Method: `DELETE`
-- URL: `http://localhost:3000/delete/<note_id>`
+```sh
+curl -X DELETE http://localhost:3000/delete/<note_id>
+```
 
-Replace `<note_id>` with the note's `_id` returned by the list request.
+The API responds with a success message.
 
-## Credential safety
+## How it works
 
-- Keep database credentials in your local `.env` file; do not commit or share it.
-- If a credential is exposed, revoke or rotate it in MongoDB Atlas immediately, then update your local `.env`.
-- Do not add secrets to `z.txt`, source files, screenshots, or Postman collections that you share.
+`server.js` loads `.env`, connects to the `p1` MongoDB database, and starts
+Express. The routes in `src/app.js` use the Mongoose model in
+`src/models/post.model.js` to save and retrieve notes.

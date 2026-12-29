@@ -55,7 +55,9 @@ All endpoints are served from `http://localhost:3000` by default.
 | POST | `/auth/login` | None | Log in and set the authentication cookie |
 | GET | `/auth/` | Required | Check the current authenticated user |
 | GET | `/auth/artist/dashboard` | Artist | Example artist-only route |
+| GET | `/music` | None | Get the five newest music records |
 | POST | `/music/upload` | Artist | Upload a music file and save its metadata |
+| POST | `/music/albums` | Artist | Create an album from the artist's music |
 
 ### Register
 
@@ -82,6 +84,42 @@ curl -i -c cookies.txt -X POST http://localhost:3000/auth/register \
 Successful registration and login set an HTTP-only cookie named `token`.
 Include that cookie in requests to protected endpoints.
 
+### Log in
+
+To log in later, send the same email and password and save the new cookie:
+
+```sh
+curl -i -c cookies.txt -X POST http://localhost:3000/auth/login \
+  -H "Content-Type: application/json" \
+  -d "{\"email\":\"artist@example.com\",\"password\":\"choose-a-password\"}"
+```
+
+Both registration and login respond with a message and a `user` object
+containing the account ID and role.
+
+### Check authentication and artist access
+
+Use the saved cookie to check the current account:
+
+```sh
+curl -b cookies.txt http://localhost:3000/auth/
+```
+
+Artists can also check the artist-only dashboard:
+
+```sh
+curl -b cookies.txt http://localhost:3000/auth/artist/dashboard
+```
+
+### List music
+
+The public `GET /music` endpoint returns up to five newest music records in a
+`musics` array:
+
+```sh
+curl http://localhost:3000/music
+```
+
 ### Upload music
 
 Only authenticated artists can upload music. Send a `multipart/form-data`
@@ -98,5 +136,31 @@ curl -X POST http://localhost:3000/music/upload \
 The registration example saves the cookie to `cookies.txt`; the upload request
 passes it with `-b cookies.txt`. Browser clients making cross-origin requests
 may also need credentialed requests and an appropriately configured CORS origin.
+
+### Create an album
+
+Send an authenticated artist request with a title and an optional array of
+music record IDs. Music IDs are the `_id` values returned when tracks are
+uploaded. An album can only include tracks owned by that artist.
+
+```sh
+curl -X POST http://localhost:3000/music/albums \
+  -b cookies.txt \
+  -H "Content-Type: application/json" \
+  -d "{\"title\":\"First Album\",\"songs\":[\"<music-id>\"]}"
+```
+
+The `GET /music` endpoint is public and returns at most five newest records.
+An album response includes its title, artist ID, and song IDs. A successful
+upload response includes the saved music record with its ImageKit URL.
+
+## How it works
+
+When the server starts, it loads `.env` and connects to MongoDB. Registration
+hashes the password before saving the user; login checks the password and sets
+an HTTP-only JWT cookie. Protected routes read that cookie to identify the
+account and check whether it is an artist. Music files are sent to ImageKit,
+while MongoDB stores their titles, URLs, and artist IDs. Albums store their
+artist ID and the IDs of that artist's music records.
 
 This is a learning project, not a production-ready authentication system.
